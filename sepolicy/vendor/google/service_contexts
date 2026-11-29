@@ -1,0 +1,2 @@
+vendor.google.wifi_ext.IWifiExt/default                                       u:object_r:hal_wifi_ext_service:s0
+com.google.hardware.pixel.display.IDisplay/default                           u:object_r:hal_graphics_composer_service:s0

@@ -1,0 +1,12 @@
+# Start before the BPF loader. A failed loader can block cold-boot completion,
+# so waiting for ro.cold_boot_done loses exactly the kernel messages needed to
+# diagnose the failure.
+on post-fs-data
+    start bootkmsgd
+
+service bootkmsgd /vendor/bin/bootkmsgd
+    class core
+    user root
+    group root
+    disabled
+    oneshot

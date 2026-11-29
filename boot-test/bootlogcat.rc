@@ -1,0 +1,12 @@
+on property:init.svc.logd=running
+    start bootlogcat
+
+on post-fs-data
+    start bootlogcat
+
+service bootlogcat /system/bin/bootlogcat.sh
+    class core
+    user root
+    group root log
+    disabled
+    oneshot

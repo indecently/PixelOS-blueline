@@ -1,0 +1,10 @@
+type boot_kmsglogd, domain;
+type boot_kmsglogd_exec, exec_type, vendor_file_type, file_type;
+
+init_daemon_domain(boot_kmsglogd)
+
+allow boot_kmsglogd kmsg_device:chr_file { getattr open read };
+allow boot_kmsglogd kernel:system syslog_read;
+allow boot_kmsglogd metadata_file:dir { add_name getattr open search write };
+type_transition boot_kmsglogd metadata_file:file boot_kmsglog_file;
+allow boot_kmsglogd boot_kmsglog_file:file { append create getattr open setattr write };
