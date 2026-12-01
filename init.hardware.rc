@@ -405,6 +405,14 @@ on early-boot
     chown cameraserver camera /dev/vd6281
     chmod 0660 /dev/vd6281
 
+    # Permission for direct rear torch LED control when rear camera is disabled
+    chown cameraserver camera /sys/class/leds/led:torch_0/brightness
+    chmod 0660 /sys/class/leds/led:torch_0/brightness
+    chown cameraserver camera /sys/class/leds/led:torch_1/brightness
+    chmod 0660 /sys/class/leds/led:torch_1/brightness
+    chown cameraserver camera /sys/class/leds/led:switch_0/brightness
+    chmod 0660 /sys/class/leds/led:switch_0/brightness
+
     # Permission for Vibrator
     chown system system /sys/class/leds/vibrator/device/comp_enable
     chown system system /sys/class/leds/vibrator/device/cp_dig_scale
@@ -803,3 +811,14 @@ on property:ota.warm_reset=1
 
 on property:ota.warm_reset=0
     write /sys/module/msm_poweroff/parameters/warm_reset 0
+
+# Mirror Developer Options rear-camera disable toggle to vendor property and restart camera stack
+on property:persist.sys.camera.disable_rear=1
+    setprop persist.vendor.camera.disable_rear 1
+    restart vendor.camera-provider-2-4
+    restart cameraserver
+
+on property:persist.sys.camera.disable_rear=0
+    setprop persist.vendor.camera.disable_rear 0
+    restart vendor.camera-provider-2-4
+    restart cameraserver
