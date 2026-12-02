@@ -89,7 +89,14 @@ PRODUCT_VENDOR_PROPERTIES += \
     persist.bluetooth.a2dp_offload.disabled=true
 
 # This HAL reads the voice session switch at runtime.
-PRODUCT_VENDOR_PROPERTIES += vendor.audio.feature.multi_voice_session.enable=true
+PRODUCT_VENDOR_PROPERTIES += \
+    vendor.audio.feature.multi_voice_session.enable=true \
+    vendor.audio.feature.spkr_prot.enable=true \
+    vendor.audio.feature.snd_monitor.enable=true
+
+PRODUCT_PACKAGES += \
+    libcirrusspkrprot \
+    libsndmonitor
 
 # Audio
 $(call soong_config_set,qtiaudio,feature_24bits_camcorder,true)
