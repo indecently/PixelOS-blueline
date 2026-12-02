@@ -1,0 +1,126 @@
+From 30ec600e23cfd35a46db6e75a071973ed760161b Mon Sep 17 00:00:00 2001
+From: indecently <jacobspencer378@gmail.com>
+Date: Wed, 2 Dec 2026 16:46:30 -0500
+Subject: [PATCH] Settings: add Disable rear camera toggle in Developer options
+
+Change-Id: I2aad0e704016011c7f8358ef50839e97073cb0d7
+---
+ res/values/strings.xml                        |  2 +
+ res/xml/development_settings.xml              |  5 ++
+ .../DevelopmentSettingsDashboardFragment.java |  1 +
+ ...DisableRearCameraPreferenceController.java | 62 +++++++++++++++++++
+ 4 files changed, 70 insertions(+)
+ create mode 100644 src/com/android/settings/development/DisableRearCameraPreferenceController.java
+
+diff --git a/res/values/strings.xml b/res/values/strings.xml
+index 3221d0e..c309973 100644
+--- a/res/values/strings.xml
++++ b/res/values/strings.xml
+@@ -11761,6 +11761,8 @@
+ 
+     <!-- Title for Camera laser sensor switch [CHAR LIMIT=NONE] -->
+     <string name="camera_laser_sensor_switch">Camera Laser Sensor</string>
++    <string name="disable_rear_camera">Disable rear camera</string>
++    <string name="disable_rear_camera_summary">Hide the rear camera and route flashlight directly to the LED driver so the front camera and flashlight work if rear camera hardware is faulty</string>
+ 
+     <!-- Title of the setting to disable the automatic update -->
+     <string name="ota_disable_automatic_update">Automatic system updates</string>
+diff --git a/res/xml/development_settings.xml b/res/xml/development_settings.xml
+index 5bc52cf..908e745 100644
+--- a/res/xml/development_settings.xml
++++ b/res/xml/development_settings.xml
+@@ -239,6 +239,11 @@
+             android:key="camera_laser_sensor_switch"
+             android:title="@string/camera_laser_sensor_switch" />
+ 
++        <SwitchPreferenceCompat
++            android:key="disable_rear_camera"
++            android:title="@string/disable_rear_camera"
++            android:summary="@string/disable_rear_camera_summary" />
++
+         <Preference
+             android:key="feature_flags_dashboard"
+             android:title="@string/feature_flags_dashboard_title"
+diff --git a/src/com/android/settings/development/DevelopmentSettingsDashboardFragment.java b/src/com/android/settings/development/DevelopmentSettingsDashboardFragment.java
+index 0d6ff75..3be14c0 100644
+--- a/src/com/android/settings/development/DevelopmentSettingsDashboardFragment.java
++++ b/src/com/android/settings/development/DevelopmentSettingsDashboardFragment.java
+@@ -552,6 +552,7 @@ public class DevelopmentSettingsDashboardFragment extends RestrictedDashboardFra
+         controllers.add(new LogdSizePreferenceController(context));
+         controllers.add(new LogPersistPreferenceController(context, fragment, lifecycle));
+         controllers.add(new CameraLaserSensorPreferenceController(context));
++        controllers.add(new DisableRearCameraPreferenceController(context));
+         if (context.getPackageManager().hasSystemFeature(PackageManager.FEATURE_WIFI)) {
+             controllers.add(new WifiDisplayCertificationPreferenceController(context));
+             controllers.add(new WifiVerboseLoggingPreferenceController(context));
+diff --git a/src/com/android/settings/development/DisableRearCameraPreferenceController.java b/src/com/android/settings/development/DisableRearCameraPreferenceController.java
+new file mode 100644
+index 0000000..34fb576
+--- /dev/null
++++ b/src/com/android/settings/development/DisableRearCameraPreferenceController.java
+@@ -0,0 +1,62 @@
++/*
++ * Copyright (C) 2026 The Android Open Source Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.android.settings.development;
++
++import android.content.Context;
++import android.os.SystemProperties;
++
++import androidx.preference.Preference;
++import androidx.preference.TwoStatePreference;
++
++import com.android.settings.core.PreferenceControllerMixin;
++import com.android.settingslib.development.DeveloperOptionsPreferenceController;
++
++public class DisableRearCameraPreferenceController extends DeveloperOptionsPreferenceController
++        implements Preference.OnPreferenceChangeListener, PreferenceControllerMixin {
++
++    private static final String KEY_DISABLE_REAR_CAMERA = "disable_rear_camera";
++    private static final String PROPERTY_DISABLE_REAR_CAMERA = "persist.sys.camera.disable_rear";
++
++    public DisableRearCameraPreferenceController(Context context) {
++        super(context);
++    }
++
++    @Override
++    public String getPreferenceKey() {
++        return KEY_DISABLE_REAR_CAMERA;
++    }
++
++    @Override
++    public boolean onPreferenceChange(Preference preference, Object newValue) {
++        final boolean isDisabled = (Boolean) newValue;
++        SystemProperties.set(PROPERTY_DISABLE_REAR_CAMERA, isDisabled ? "1" : "0");
++        return true;
++    }
++
++    @Override
++    public void updateState(Preference preference) {
++        final boolean isDisabled = SystemProperties.getBoolean(PROPERTY_DISABLE_REAR_CAMERA, false);
++        ((TwoStatePreference) mPreference).setChecked(isDisabled);
++    }
++
++    @Override
++    protected void onDeveloperOptionsSwitchDisabled() {
++        super.onDeveloperOptionsSwitchDisabled();
++        SystemProperties.set(PROPERTY_DISABLE_REAR_CAMERA, "0");
++        ((TwoStatePreference) mPreference).setChecked(false);
++    }
++}
+-- 
+2.47.3
+

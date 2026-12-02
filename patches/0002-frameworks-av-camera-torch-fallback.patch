@@ -1,0 +1,43 @@
+From c71a4aff0eb78c6358a9ec1d4641c211685fe6e7 Mon Sep 17 00:00:00 2001
+From: indecently <jacobspencer378@gmail.com>
+Date: Wed, 2 Dec 2026 16:46:29 -0500
+Subject: [PATCH] CameraService: support sysfs torch fallback when rear camera
+ is disabled
+
+Change-Id: I7a1256644eb4139673fffba53a9193771a6752b5
+---
+ services/camera/libcameraservice/CameraService.cpp | 11 ++++++++++-
+ 1 file changed, 10 insertions(+), 1 deletion(-)
+
+diff --git a/services/camera/libcameraservice/CameraService.cpp b/services/camera/libcameraservice/CameraService.cpp
+index a1eb497..2455545 100644
+--- a/services/camera/libcameraservice/CameraService.cpp
++++ b/services/camera/libcameraservice/CameraService.cpp
+@@ -501,7 +501,8 @@ void CameraService::addStates(const std::string& cameraId) {
+                 conflicting, deviceKind, physicalCameraIds));
+     }
+ 
+-    if (mFlashlight->hasFlashUnit(cameraId)) {
++    if (mFlashlight->hasFlashUnit(cameraId)
++            || (property_get_bool("persist.sys.camera.disable_rear", false) && cameraId == "0")) {
+         Mutex::Autolock al(mTorchStatusMutex);
+         mTorchStatusMap.add(cameraId, TorchModeStatus::AVAILABLE_OFF);
+ 
+@@ -3208,6 +3209,14 @@ Status CameraService::setTorchMode(const std::string& unresolvedCameraId, bool e
+ 
+     status_t err = mFlashlight->setTorchMode(cameraId, enabled);
+ 
++    if (err == OK && property_get_bool("persist.sys.camera.disable_rear", false)
++            && cameraId == "0") {
++        Mutex::Autolock al(mTorchStatusMutex);
++        onTorchStatusChangedLocked(cameraId,
++                enabled ? TorchModeStatus::AVAILABLE_ON : TorchModeStatus::AVAILABLE_OFF,
++                SystemCameraKind::PUBLIC);
++    }
++
+     if (err != OK) {
+         int32_t errorCode;
+         std::string msg;
+-- 
+2.47.3
+

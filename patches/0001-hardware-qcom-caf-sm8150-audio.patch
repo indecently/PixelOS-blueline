@@ -1,0 +1,80 @@
+From 3c95d0e35190528987e19261d643f6edb4355a71 Mon Sep 17 00:00:00 2001
+From: indecently <jacobspencer378@gmail.com>
+Date: Wed, 2 Dec 2026 16:46:29 -0500
+Subject: [PATCH] sm8150: audio: fix SoundTrigger API 1.0, sdm845 platform
+ name, and VoIP stereo playback
+
+Change-Id: Ia88563cb9915a81dc9a080d012b93c29de38b8c0
+---
+ Android.bp                    | 5 +++++
+ hal/Android.bp                | 7 +++++++
+ hal/audio_extn/soundtrigger.c | 5 +++++
+ hal/audio_hw.c                | 4 +---
+ 4 files changed, 18 insertions(+), 3 deletions(-)
+ create mode 100644 Android.bp
+
+diff --git a/Android.bp b/Android.bp
+new file mode 100644
+index 0000000..3f24da2
+--- /dev/null
++++ b/Android.bp
+@@ -0,0 +1,5 @@
++soong_namespace {
++    imports: [
++        "hardware/qcom-caf/sm8150",
++    ],
++}
+diff --git a/hal/Android.bp b/hal/Android.bp
+index 90f8e89..a2a719e 100644
+--- a/hal/Android.bp
++++ b/hal/Android.bp
+@@ -75,6 +75,13 @@ target_board_platform_cc_library_shared {
+         "true": ["-DSOUND_TRIGGER_ENABLED"],
+         default: [],
+     }) + select(soong_config_variable("ANDROID", "target_board_platform"), {
++        "sdm845": [
++            "-DPLATFORM_SDM845",
++            "-DMAX_TARGET_SPECIFIC_CHANNEL_CNT=4",
++            "-DINCALL_MUSIC_ENABLED",
++            "-DINCALL_STEREO_CAPTURE_ENABLED",
++            "-DSOUND_TRIGGER_PLATFORM_NAME=sdm845",
++        ],
+         "msmnile": [
+             "-DPLATFORM_MSMNILE",
+             "-DMAX_TARGET_SPECIFIC_CHANNEL_CNT=4",
+diff --git a/hal/audio_extn/soundtrigger.c b/hal/audio_extn/soundtrigger.c
+index 5d6624d..1808253 100644
+--- a/hal/audio_extn/soundtrigger.c
++++ b/hal/audio_extn/soundtrigger.c
+@@ -53,8 +53,13 @@
+ #define MINOR_VERSION(ver) ((ver) & 0x00ff)
+ 
+ /* Proprietary interface version used for compatibility with STHAL */
++#ifdef PLATFORM_SDM845
++#define STHAL_PROP_API_VERSION_1_0 MAKE_HAL_VERSION(1, 0)
++#define STHAL_PROP_API_CURRENT_VERSION STHAL_PROP_API_VERSION_1_0
++#else
+ #define STHAL_PROP_API_VERSION_2_0 MAKE_HAL_VERSION(2, 0)
+ #define STHAL_PROP_API_CURRENT_VERSION STHAL_PROP_API_VERSION_2_0
++#endif
+ 
+ #define ST_EVENT_CONFIG_MAX_STR_VALUE 32
+ #define ST_DEVICE_HANDSET_MIC 1
+diff --git a/hal/audio_hw.c b/hal/audio_hw.c
+index 9367e0b..a528646 100644
+--- a/hal/audio_hw.c
++++ b/hal/audio_hw.c
+@@ -6086,9 +6086,7 @@ static ssize_t out_write(struct audio_stream_out *stream, const void *buffer,
+                      __func__, frames, frame_size, bytes_to_write);
+ 
+             if (out->usecase == USECASE_INCALL_MUSIC_UPLINK ||
+-                out->usecase == USECASE_INCALL_MUSIC_UPLINK2 ||
+-                (out->usecase == USECASE_AUDIO_PLAYBACK_VOIP &&
+-                 !audio_extn_utils_is_vendor_enhanced_fwk())) {
++                out->usecase == USECASE_INCALL_MUSIC_UPLINK2) {
+                 size_t channel_count = audio_channel_count_from_out_mask(out->channel_mask);
+                 int16_t *src = (int16_t *)buffer;
+                 int16_t *dst = (int16_t *)buffer;
+-- 
+2.47.3
+

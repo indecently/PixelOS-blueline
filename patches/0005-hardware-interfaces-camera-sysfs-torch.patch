@@ -1,0 +1,88 @@
+From 281d2b30dca9d939db441ca8cb49874b2c9169e5 Mon Sep 17 00:00:00 2001
+From: indecently <jacobspencer378@gmail.com>
+Date: Wed, 2 Dec 2026 16:46:30 -0500
+Subject: [PATCH] camera: device@3.2: fallback to PMI8998 LED sysfs when HAL
+ torch fails
+
+Change-Id: Iec61bc2915d48d21ac4b4ddf5652de7278825407
+---
+ camera/device/3.2/default/CameraDevice.cpp | 53 +++++++++++++++++++---
+ 1 file changed, 47 insertions(+), 6 deletions(-)
+
+diff --git a/camera/device/3.2/default/CameraDevice.cpp b/camera/device/3.2/default/CameraDevice.cpp
+index 4f85b58..9a13ff8 100644
+--- a/camera/device/3.2/default/CameraDevice.cpp
++++ b/camera/device/3.2/default/CameraDevice.cpp
+@@ -16,6 +16,11 @@
+ 
+ #define LOG_TAG "CamDev@3.2-impl"
+ #include <log/log.h>
++#include <cutils/properties.h>
++#include <errno.h>
++#include <fcntl.h>
++#include <unistd.h>
++#include <string.h>
+ 
+ #include <utils/Vector.h>
+ #include <utils/Trace.h>
+@@ -160,15 +165,51 @@ Return<void> CameraDevice::getCameraCharacteristics(
+     return Void();
+ }
+ 
++static bool writeSysfsNode(const char* path, const char* value) {
++    int fd = open(path, O_WRONLY);
++    if (fd < 0) {
++        ALOGE("%s: failed to open %s: %s", __FUNCTION__, path, strerror(errno));
++        return false;
++    }
++    ssize_t len = strlen(value);
++    ssize_t written = write(fd, value, len);
++    close(fd);
++    if (written != len) {
++        ALOGE("%s: failed to write %s to %s: %s", __FUNCTION__, value, path, strerror(errno));
++        return false;
++    }
++    return true;
++}
++
++static Status setSysfsRearTorch(bool enable) {
++    bool ok = true;
++    if (enable) {
++        ok &= writeSysfsNode("/sys/class/leds/led:torch_0/brightness", "150");
++        ok &= writeSysfsNode("/sys/class/leds/led:torch_1/brightness", "150");
++        ok &= writeSysfsNode("/sys/class/leds/led:switch_0/brightness", "1");
++    } else {
++        ok &= writeSysfsNode("/sys/class/leds/led:switch_0/brightness", "0");
++        ok &= writeSysfsNode("/sys/class/leds/led:torch_0/brightness", "0");
++        ok &= writeSysfsNode("/sys/class/leds/led:torch_1/brightness", "0");
++    }
++    return ok ? Status::OK : Status::INTERNAL_ERROR;
++}
++
+ Return<Status> CameraDevice::setTorchMode(TorchMode mode)  {
+-    if (!mModule->isSetTorchModeSupported()) {
+-        return Status::METHOD_NOT_SUPPORTED;
++    Status status = Status::METHOD_NOT_SUPPORTED;
++    bool enable = (mode == TorchMode::ON) ? true : false;
++
++    if (mModule->isSetTorchModeSupported()) {
++        status = initStatus();
++        if (status == Status::OK) {
++            status = getHidlStatus(mModule->setTorchMode(mCameraId.c_str(), enable));
++        }
+     }
+ 
+-    Status status = initStatus();
+-    if (status == Status::OK) {
+-        bool enable = (mode == TorchMode::ON) ? true : false;
+-        status = getHidlStatus(mModule->setTorchMode(mCameraId.c_str(), enable));
++    if (status != Status::OK && mCameraIdInt == 0) {
++        ALOGI("%s: HAL setTorchMode failed (%d), falling back to PMI8998 LED sysfs (%d)",
++                __FUNCTION__, static_cast<int>(status), enable);
++        status = setSysfsRearTorch(enable);
+     }
+     return status;
+ }
+-- 
+2.47.3
+
