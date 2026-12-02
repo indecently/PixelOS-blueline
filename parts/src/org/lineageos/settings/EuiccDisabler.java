@@ -19,6 +19,8 @@ package org.lineageos.settings;
 import android.content.Context;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.telephony.TelephonyManager;
+import android.telephony.UiccSlotInfo;
 import android.util.Log;
 
 class EuiccDisabler {
@@ -63,6 +65,30 @@ class EuiccDisabler {
             : PackageManager.COMPONENT_ENABLED_STATE_ENABLED;
         for (String pkg : EUICC_PACKAGES) {
             pm.setApplicationEnabledSetting(pkg, flag, 0);
+        }
+        if (!disable) {
+            ensureEuiccSlotActive(context);
+        }
+    }
+
+    private static void ensureEuiccSlotActive(Context context) {
+        TelephonyManager tm = context.getSystemService(TelephonyManager.class);
+        if (tm == null || tm.getSupportedModemCount() != 1) {
+            return;
+        }
+        UiccSlotInfo[] slots = tm.getUiccSlotsInfo();
+        if (slots == null || slots.length < 2) {
+            return;
+        }
+        boolean euiccPresentInactive = slots[0].getIsEuicc()
+                && slots[0].getCardStateInfo() == UiccSlotInfo.CARD_STATE_INFO_PRESENT
+                && !slots[0].getPorts().isEmpty()
+                && !slots[0].getPorts().iterator().next().isActive();
+        boolean psimAbsent = !slots[1].getIsEuicc()
+                && slots[1].getCardStateInfo() == UiccSlotInfo.CARD_STATE_INFO_ABSENT;
+        if (euiccPresentInactive && psimAbsent) {
+            boolean ok = tm.switchSlots(new int[]{0});
+            Log.i(TAG, "Switched single-SIM logical slot 0 to eUICC (physical slot 0): " + ok);
         }
     }
 }

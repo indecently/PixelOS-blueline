@@ -31,3 +31,7 @@ PRODUCT_BUILD_PROP_OVERRIDES += \
     DeviceProduct=blueline
 
 $(call inherit-product, vendor/google/blueline/blueline-vendor.mk)
+
+# Legacy EuiccGoogle (D.2.0.386551598) crashes parsing Android 17 Expressive SUW colors
+PRODUCT_PACKAGES_REMOVE += \
+    PixelSetupWizardOverlayExpressive_GMS
