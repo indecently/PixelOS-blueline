@@ -1,0 +1,27 @@
+From 40ff270dd7a27ea47918d5c13c8949d5cecf3f2c Mon Sep 17 00:00:00 2001
+From: indecently <jacobspencer378@gmail.com>
+Date: Thu, 3 Dec 2026 09:56:15 -0500
+Subject: [PATCH] Settings: allow enabling inactive physical SIM in single-SIM
+ mode
+
+Change-Id: I6272d895ed0f5422c459d5d5423e536c15b72f3a
+---
+ src/com/android/settings/spa/network/SimsSection.kt | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/com/android/settings/spa/network/SimsSection.kt b/src/com/android/settings/spa/network/SimsSection.kt
+index 6b75d18..08799ce 100644
+--- a/src/com/android/settings/spa/network/SimsSection.kt
++++ b/src/com/android/settings/spa/network/SimsSection.kt
+@@ -100,7 +100,7 @@ private fun SimPreference(subInfo: SubscriptionInfo) {
+                 }
+                 override val icon = @Composable { SimIcon(subInfo.isEmbedded) }
+                 override val changeable = {
+-                    (subInfo.isEmbedded || canDisablePhysicalSubscription) &&
++                    (subInfo.isEmbedded || canDisablePhysicalSubscription || !checked.value) &&
+                         isActivationChangeable &&
+                         !isConvertedPsim
+                 }
+-- 
+2.47.3
+
