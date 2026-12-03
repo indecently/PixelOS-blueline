@@ -16,12 +16,21 @@
 
 package org.lineageos.settings;
 
+import android.app.PendingIntent;
 import android.content.Context;
+import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.os.Handler;
+import android.os.Looper;
+import android.telephony.SubscriptionInfo;
+import android.telephony.SubscriptionManager;
 import android.telephony.TelephonyManager;
 import android.telephony.UiccSlotInfo;
+import android.telephony.euicc.EuiccManager;
 import android.util.Log;
+
+import java.util.List;
 
 class EuiccDisabler {
     private static final String TAG = "GoogleParts";
@@ -89,6 +98,36 @@ class EuiccDisabler {
         if (euiccPresentInactive && psimAbsent) {
             boolean ok = tm.switchSlots(new int[]{0});
             Log.i(TAG, "Switched single-SIM logical slot 0 to eUICC (physical slot 0): " + ok);
+            if (ok) {
+                new Handler(Looper.getMainLooper()).postDelayed(
+                        () -> enableEuiccProfileIfNeeded(context.getApplicationContext()), 5000);
+            }
+        }
+    }
+
+    private static void enableEuiccProfileIfNeeded(Context context) {
+        SubscriptionManager sm = context.getSystemService(SubscriptionManager.class);
+        EuiccManager em = context.getSystemService(EuiccManager.class);
+        if (sm == null || em == null || !em.isEnabled()) {
+            return;
+        }
+        List<SubscriptionInfo> activeSubs = sm.getActiveSubscriptionInfoList();
+        if (activeSubs != null && !activeSubs.isEmpty()) {
+            return;
+        }
+        List<SubscriptionInfo> accessibleSubs = sm.getAccessibleSubscriptionInfoList();
+        if (accessibleSubs == null || accessibleSubs.isEmpty()) {
+            return;
+        }
+        for (SubscriptionInfo sub : accessibleSubs) {
+            if (sub.isEmbedded()) {
+                Log.i(TAG, "Auto-enabling eSIM profile subId=" + sub.getSubscriptionId());
+                PendingIntent callback = PendingIntent.getBroadcast(
+                        context, 0, new Intent("org.lineageos.settings.EUICC_SWITCH"),
+                        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                em.switchToSubscription(sub.getSubscriptionId(), callback);
+                return;
+            }
         }
     }
 }

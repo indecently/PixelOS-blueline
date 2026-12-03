@@ -1,0 +1,14 @@
+diff --git a/src/java/com/android/internal/telephony/euicc/EuiccController.java b/src/java/com/android/internal/telephony/euicc/EuiccController.java
+index 2c81fb0..ba6c1bf 100644
+--- a/src/java/com/android/internal/telephony/euicc/EuiccController.java
++++ b/src/java/com/android/internal/telephony/euicc/EuiccController.java
+@@ -1220,6 +1220,9 @@ public class EuiccController extends IEuiccController.Stub {
+                     sendResult(callbackIntent, ERROR, null /* extrasIntent */);
+                     return;
+                 }
++                if (cardId < 0 && sub.getCardId() >= 0) {
++                    cardId = sub.getCardId();
++                }
+                 if (callerCanWriteEmbeddedSubscriptions) {
+                     passConsent = true;
+                 } else {
