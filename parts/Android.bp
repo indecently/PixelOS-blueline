@@ -12,6 +12,7 @@ android_app {
     platform_apis: true,
     privileged: true,
     system_ext_specific: true,
+    required: ["privapp-permissions-googleparts.xml"],
 
     static_libs: [
         "org.lineageos.settings.resources",
@@ -20,4 +21,11 @@ android_app {
     optimize: {
         proguard_flags_files: ["proguard.flags"],
     },
+}
+
+prebuilt_etc {
+    name: "privapp-permissions-googleparts.xml",
+    src: "privapp-permissions-googleparts.xml",
+    sub_dir: "permissions",
+    system_ext_specific: true,
 }
