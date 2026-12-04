@@ -99,35 +99,49 @@ class EuiccDisabler {
             boolean ok = tm.switchSlots(new int[]{0});
             Log.i(TAG, "Switched single-SIM logical slot 0 to eUICC (physical slot 0): " + ok);
             if (ok) {
+                Context appContext = context.getApplicationContext();
                 new Handler(Looper.getMainLooper()).postDelayed(
-                        () -> enableEuiccProfileIfNeeded(context.getApplicationContext()), 5000);
+                        () -> enableEuiccProfileIfNeeded(appContext, 3), 5000);
             }
         }
     }
 
-    private static void enableEuiccProfileIfNeeded(Context context) {
+    private static void enableEuiccProfileIfNeeded(Context context, int retriesLeft) {
         SubscriptionManager sm = context.getSystemService(SubscriptionManager.class);
         EuiccManager em = context.getSystemService(EuiccManager.class);
-        if (sm == null || em == null || !em.isEnabled()) {
+        if (sm == null || em == null) {
+            return;
+        }
+        if (!em.isEnabled()) {
+            if (retriesLeft > 0) {
+                Log.i(TAG, "EuiccManager not enabled yet, retrying (" + retriesLeft + " left)");
+                new Handler(Looper.getMainLooper()).postDelayed(
+                        () -> enableEuiccProfileIfNeeded(context, retriesLeft - 1), 3000);
+            }
             return;
         }
         List<SubscriptionInfo> activeSubs = sm.getActiveSubscriptionInfoList();
         if (activeSubs != null && !activeSubs.isEmpty()) {
             return;
         }
-        List<SubscriptionInfo> accessibleSubs = sm.getAccessibleSubscriptionInfoList();
-        if (accessibleSubs == null || accessibleSubs.isEmpty()) {
-            return;
-        }
-        for (SubscriptionInfo sub : accessibleSubs) {
-            if (sub.isEmbedded()) {
-                Log.i(TAG, "Auto-enabling eSIM profile subId=" + sub.getSubscriptionId());
-                PendingIntent callback = PendingIntent.getBroadcast(
-                        context, 0, new Intent("org.lineageos.settings.EUICC_SWITCH"),
-                        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-                em.switchToSubscription(sub.getSubscriptionId(), callback);
-                return;
+        List<SubscriptionInfo> availableSubs = sm.getAvailableSubscriptionInfoList();
+        if (availableSubs != null) {
+            for (SubscriptionInfo sub : availableSubs) {
+                if (sub.isEmbedded() && !sub.isOpportunistic()
+                        && sub.getProfileClass() != SubscriptionManager.PROFILE_CLASS_PROVISIONING) {
+                    Log.i(TAG, "Auto-enabling eSIM profile subId=" + sub.getSubscriptionId());
+                    PendingIntent callback = PendingIntent.getBroadcast(
+                            context, 0, new Intent("org.lineageos.settings.EUICC_SWITCH"),
+                            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                    em.switchToSubscription(sub.getSubscriptionId(), 0 /* portIndex */, callback);
+                    return;
+                }
             }
+        }
+        if (retriesLeft > 0) {
+            Log.i(TAG, "No available eSIM profile yet, retrying (" + retriesLeft + " left)");
+            new Handler(Looper.getMainLooper()).postDelayed(
+                    () -> enableEuiccProfileIfNeeded(context, retriesLeft - 1), 3000);
         }
     }
 }
