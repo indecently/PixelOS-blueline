@@ -655,10 +655,12 @@ PRODUCT_DEXPREOPT_SPEED_APPS += SystemUI  # For AOSP
 PRODUCT_PROPERTY_OVERRIDES += \
     dalvik.vm.systemuicompilerfilter=speed
 
-# Enable stats logging in LMKD
+# Enable stats logging and tune PSI/swap thresholds in LMKD
 TARGET_LMKD_STATS_LOG := true
 PRODUCT_PRODUCT_PROPERTIES += \
-    ro.lmk.log_stats=true
+    ro.lmk.log_stats=true \
+    ro.lmk.swap_free_low_percentage=20 \
+    ro.lmk.psi_partial_stall_ms=70
 
 # Early phase offset configuration for SurfaceFlinger (b/75985430)
 PRODUCT_PROPERTY_OVERRIDES += \
@@ -699,6 +701,7 @@ PRODUCT_COPY_FILES += \
 # SurfaceFlinger
 
 # Graphics
+PRODUCT_DEFAULT_PROPERTY_OVERRIDES += ro.surface_flinger.max_frame_buffer_acquired_buffers=3
 PRODUCT_DEFAULT_PROPERTY_OVERRIDES += ro.surface_flinger.vsync_event_phase_offset_ns=2000000
 PRODUCT_DEFAULT_PROPERTY_OVERRIDES += ro.surface_flinger.vsync_sf_event_phase_offset_ns=6000000
 
