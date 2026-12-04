@@ -1,0 +1,20 @@
+diff --git a/src/com/android/settings/network/UiccSlotUtil.java b/src/com/android/settings/network/UiccSlotUtil.java
+index eab00ff..91eee53 100644
+--- a/src/com/android/settings/network/UiccSlotUtil.java
++++ b/src/com/android/settings/network/UiccSlotUtil.java
+@@ -262,13 +262,8 @@ public class UiccSlotUtil {
+ 
+         try {
+             CountDownLatch latch = new CountDownLatch(1);
+-            if (isMultipleEnabledProfilesSupported(telMgr)) {
+-                receiver = new SimCardStateChangeReceiver(latch);
+-                ((SimCardStateChangeReceiver) receiver).registerOn(context);
+-            } else {
+-                receiver = new CarrierConfigChangedReceiver(latch);
+-                ((CarrierConfigChangedReceiver) receiver).registerOn(context);
+-            }
++            receiver = new SimCardStateChangeReceiver(latch);
++            ((SimCardStateChangeReceiver) receiver).registerOn(context);
+             telMgr.setSimSlotMapping(uiccSlotMappings);
+             latch.await(waitingTimeMillis, TimeUnit.MILLISECONDS);
+         } catch (InterruptedException | IllegalStateException | IllegalArgumentException e) {
