@@ -1,0 +1,26 @@
+diff --git a/app/src/main/java/net/pixelos/ota/UpdatesActivity.java b/app/src/main/java/net/pixelos/ota/UpdatesActivity.java
+index d8aefd4..1380af4 100644
+--- a/app/src/main/java/net/pixelos/ota/UpdatesActivity.java
++++ b/app/src/main/java/net/pixelos/ota/UpdatesActivity.java
+@@ -15,6 +15,7 @@ import android.content.ServiceConnection;
+ import android.net.Uri;
+ import android.os.Bundle;
+ import android.os.IBinder;
++import android.view.WindowManager;
+ import android.widget.Toast;
+ 
+ import androidx.activity.result.ActivityResultLauncher;
+@@ -133,11 +134,13 @@ public class UpdatesActivity extends UpdatesScaffoldActivity implements UpdateIm
+ 
+     @Override
+     public void onImportStarted() {
++        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+         setImportDialogVisible(true);
+     }
+ 
+     @Override
+     public void onImportCompleted(Update update) {
++        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+         setImportDialogVisible(false);
+ 
+         if (update == null) {
