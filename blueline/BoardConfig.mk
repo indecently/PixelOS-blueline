@@ -18,7 +18,7 @@ ifdef PHONE_CAR_BOARD_PRODUCT
   include device/google_car/$(PHONE_CAR_BOARD_PRODUCT)/BoardConfig.mk
 else
   TARGET_BOOTLOADER_BOARD_NAME := blueline
-  TARGET_SCREEN_DENSITY := 440
+  TARGET_SCREEN_DENSITY := 420
   TARGET_RECOVERY_UI_MARGIN_HEIGHT := 20
 
   include device/google/crosshatch/BoardConfig-common.mk

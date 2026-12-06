@@ -19,6 +19,7 @@ package org.lineageos.settings;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.provider.Settings;
 import android.util.Log;
 
 public class BootCompletedReceiver extends BroadcastReceiver {
@@ -28,5 +29,10 @@ public class BootCompletedReceiver extends BroadcastReceiver {
     public void onReceive(final Context context, Intent intent) {
         Log.d(TAG, "Received boot completed intent");
         EuiccDisabler.enableOrDisableEuicc(context);
+        if (Settings.Global.getString(context.getContentResolver(),
+                Settings.Global.ANIMATOR_DURATION_SCALE) == null) {
+            Settings.Global.putFloat(context.getContentResolver(),
+                    Settings.Global.ANIMATOR_DURATION_SCALE, 1.25f);
+        }
     }
 }
