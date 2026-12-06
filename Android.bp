@@ -4,7 +4,7 @@ soong_namespace {
         "hardware/google/pixel",
         "hardware/google/pixel/power-libperfmgr",
         "hardware/google/pixel/thermal",
-        "hardware/qcom-caf/sm8150/audio",
+        "hardware/qcom/audio",
         "hardware/google/pixel/health",
         "hardware/google/pixel/pixelstats",
     ],

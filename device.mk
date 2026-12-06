@@ -27,7 +27,6 @@ PRODUCT_SOONG_NAMESPACES += \
     hardware/google/pixel/pixelstats \
     hardware/google/pixel/thermal \
     hardware/qcom/audio \
-    hardware/qcom-caf/sm8150/audio \
     hardware/qcom/sdm845/display \
     hardware/qcom/sdm845/gps \
     hardware/qcom/wlan \
@@ -237,6 +236,9 @@ PRODUCT_PROPERTY_OVERRIDES += \
 # MaxxAudio effect and add rotation monitor
 PRODUCT_PROPERTY_OVERRIDES += \
     ro.audio.monitorRotation=true
+
+PRODUCT_PACKAGES += \
+    libmalistener
 
 # graphics
 PRODUCT_PROPERTY_OVERRIDES += \

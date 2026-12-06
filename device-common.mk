@@ -94,9 +94,7 @@ PRODUCT_VENDOR_PROPERTIES += \
     vendor.audio.feature.spkr_prot.enable=true \
     vendor.audio.feature.snd_monitor.enable=true
 
-PRODUCT_PACKAGES += \
-    libcirrusspkrprot \
-    libsndmonitor
+
 
 # Audio
 $(call soong_config_set,qtiaudio,feature_24bits_camcorder,true)
