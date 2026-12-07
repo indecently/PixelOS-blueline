@@ -51,6 +51,9 @@ PRODUCT_PACKAGES_REMOVE += \
     obdm_stub \
     Music
 
-# Include PixelOS Updater for local A/B updates
+# Include PixelOS Updater for local and GitHub incremental A/B updates
 PRODUCT_PACKAGES += \
     Updater
+
+PRODUCT_PRODUCT_PROPERTIES += \
+    net.pixelos.build_type=ci
