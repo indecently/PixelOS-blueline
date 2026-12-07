@@ -33,8 +33,23 @@ PRODUCT_BUILD_PROP_OVERRIDES += \
 $(call inherit-product, vendor/google/blueline/blueline-vendor.mk)
 
 # Legacy EuiccGoogle (D.2.0.386551598) crashes parsing Android 17 Expressive SUW colors
+# Strip Japanese FeliCa (Osaifu-Keitai), carrier bloat, and YouTube Music
 PRODUCT_PACKAGES_REMOVE += \
-    PixelSetupWizardOverlayExpressive_GMS
+    PixelSetupWizardOverlayExpressive_GMS \
+    MobileFeliCaClient \
+    MobileFeliCaMenuMainApp \
+    MobileFeliCaSettingApp \
+    MobileFeliCaWebPlugin \
+    MobileFeliCaWebPluginBoot \
+    MyVerizonServices \
+    VZWAPNLib \
+    ConnMO \
+    DCMO \
+    AppDirectedSMSService \
+    WfcActivation \
+    OBDM_Permissions \
+    obdm_stub \
+    Music
 
 # Include PixelOS Updater for local A/B updates
 PRODUCT_PACKAGES += \
