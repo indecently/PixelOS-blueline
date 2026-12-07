@@ -24,8 +24,6 @@ TARGET_BOOT_ANIMATION_RES := 1080
 # Pixel 3 bootloader sets androidboot.theme=1 (ro.boot.theme=1), which makes
 # BootAnimation look for /product/media/bootanimation-dark.zip instead of
 # PixelOS's /product/media/bootanimation.zip.
-PRODUCT_PRODUCT_PROPERTIES += \
-    ro.product.bootanim.file=bootanimation.zip
 
 PRODUCT_BUILD_PROP_OVERRIDES += \
     DeviceProduct=blueline
@@ -55,5 +53,3 @@ PRODUCT_PACKAGES_REMOVE += \
 PRODUCT_PACKAGES += \
     Updater
 
-PRODUCT_PRODUCT_PROPERTIES += \
-    net.pixelos.build_type=ci
