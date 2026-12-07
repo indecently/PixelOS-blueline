@@ -32,7 +32,7 @@ def read_metadata(zip_path: Path) -> dict[str, str]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("deltas", nargs="+", type=Path, help="1 or 2 incremental OTA .zip files")
-    parser.add_argument("--branch", default="main", help="Git branch (default: main)")
+    parser.add_argument("--tag", required=True, help="GitHub Release tag (e.g. 20261208-0000)")
     parser.add_argument("--repo", default="indecently/PixelOS-blueline-ota", help="GitHub owner/repo")
     parser.add_argument("--version", default="17.0", help="PixelOS version")
     parser.add_argument("--output", type=Path, required=True, help="Output blueline.json path")
@@ -52,7 +52,7 @@ def main() -> None:
             "os_sdk_level": int(meta["post-sdk-level"]),
             "sha256": sha256_file(delta),
             "size": delta.stat().st_size,
-            "url": f"https://raw.githubusercontent.com/{args.repo}/{args.branch}/releases/{delta.name}",
+            "url": f"https://github.com/{args.repo}/releases/download/{args.tag}/{delta.name}",
         }
         if "pre-build" in meta:
             entry["pre_build"] = meta["pre-build"]
