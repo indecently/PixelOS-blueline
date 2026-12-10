@@ -1,0 +1,13 @@
+diff --git a/apexd/apexd.cpp b/apexd/apexd.cpp
+index 42bac2d..c6f9339 100644
+--- a/apexd/apexd.cpp
++++ b/apexd/apexd.cpp
+@@ -556,7 +556,7 @@ Result<MountedApexData> MountPackageImpl(const ApexFile& apex,
+   if (mount_on_verity) {
+     auto verity_table =
+         CreateVerityTable(*verity_data, mount_device,
+-                          /* restart_on_corruption = */ !verify_image);
++                          /* restart_on_corruption = */ false);
+     Result<DmDevice> verity_dev_res =
+         CreateDmDevice(device_name, *verity_table, reuse_device);
+     if (!verity_dev_res.ok()) {
